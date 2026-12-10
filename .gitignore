@@ -9,3 +9,6 @@ __pycache__/
 # internal commercial records, not part of the starter
 qc-*.md
 SUBMISSION.md
+
+# Internal pre-send quality record, kept local only
+qc.md
