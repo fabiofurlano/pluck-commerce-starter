@@ -32,6 +32,19 @@ class UrlTests(unittest.TestCase):
         self.assertEqual(ps.base_url("https://example.test/"), "https://example.test")
 
 
+class McpTests(unittest.TestCase):
+    def test_mcp_text_extracts_text_blocks(self):
+        result = {
+            "result": {
+                "content": [
+                    {"type": "text", "text": '{"score":1.68}'},
+                    {"type": "image", "data": "ignored"},
+                ]
+            }
+        }
+        self.assertEqual(ps.mcp_text(result), ['{"score":1.68}'])
+
+
 class X402Tests(unittest.TestCase):
     def test_decode_payment_required(self):
         challenge = {

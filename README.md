@@ -101,6 +101,7 @@ prints whatever the server reports instead of hard-coding a count.
 | `reddit <url>` | thread + top comments extractor |
 | `compliance "<script>"` | TikTok Shop policy screener |
 | `mcp [--tools] [--json]` | MCP initialize + `tools/list` |
+| `mcp-call <tool> --arg k=v` | call one official MCP tool; compact JSON |
 | `x402 <endpoint> --param k=v` | decode a live 402 without paying |
 | `workflow <product-url>` | 5-call merchant workflow (below) |
 | `verify` | live health check |
@@ -139,13 +140,30 @@ replace each default hook.
 The five-call flow is covered end-to-end by a local mock-server test, so the
 plumbing is verified without spending the daily quota.
 
-## Live evidence (2026-12-10 19:54 UTC)
+## Live evidence (2026-12-10, 19:54–20:05 UTC)
 
-Captured with the same GET requests the CLI issues. Full transcript:
-[`evidence/2026-12-10-live.txt`](evidence/2026-12-10-live.txt), machine-readable
-copy: [`examples/live-output.json`](examples/live-output.json).
+Full transcript: [`evidence/2026-12-10-live.txt`](evidence/2026-12-10-live.txt),
+machine-readable copy: [`examples/live-output.json`](examples/live-output.json).
 
-**Hook score** (`/api/v1/score-hook`, 199 ms):
+**Three hook scores produced by the script through the official MCP server**
+(no payment, API key or preview quota). This is the exact reproducible command:
+
+```bash
+for h in 'Stop scrolling if your matcha is bitter' \
+         'This $38 Uji matcha tin made me quit $7 cafe lattes' \
+         'Check out our new matcha tin, link in bio'; do
+  python3 pluck_starter.py mcp-call score_tiktok_hook \
+    --arg "hook=$h" --arg "product=Uji matcha"
+ done
+```
+
+```json
+{"score":1.68,"verdict":"strong","probabilities":{"0":0.08639621843160951,"1":0.3098603146911867,"2":0.4366198387788728,"3":0.16712362809833106},"engine":"gemini-decision-1","latencyMs":179,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+{"score":2.33,"verdict":"viral","probabilities":{"0":0.013966587685410913,"1":0.09961543113865225,"2":0.43302680213639805,"3":0.45339117903953885},"engine":"gemini-decision-1","latencyMs":226,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+{"score":0.16,"verdict":"weak","probabilities":{"0":0.8500493139640724,"1":0.13717752648393333,"2":0.010667021826794241,"3":0.002106137725199961},"engine":"gemini-decision-1","latencyMs":192,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+```
+
+**HTTP hook score** (`/api/v1/score-hook`, 199 ms, before the preview cap):
 
 ```json
 {
@@ -187,9 +205,11 @@ DMARC record published.
 `"Pluck | TikTok Shop Compliance Guard & 23 Ecommerce Agent APIs"`, 10 words,
 JSON-LD types `["SoftwareApplication", "Offer"]`.
 
-After those captures the shared IP hit the 5-call cap, so the remaining six
-preview commands were not separately captured. They use the same documented
-`/api/v1/` mirror pattern.
+After those HTTP captures the shared IP hit the 5-call cap, so the remaining
+six preview commands were not separately captured. They use the same documented
+`/api/v1/` mirror pattern. The MCP tool path remained available after the cap:
+the three scores above were produced by the script at 20:05 UTC with no payment
+and no API key.
 
 ## x402 inspection without a wallet
 
@@ -257,9 +277,9 @@ never sends `PAYMENT-SIGNATURE` and never reads a private key.
 python3 -m unittest discover -s tests -t . -v
 ```
 
-11 tests, no external network: URL building, x402 header decoding, hook
-ranking, title trimming, SSE parsing, brief formatting, and a local mock server
-that asserts the workflow makes exactly five calls.
+12 tests, no external network: URL building, x402 header decoding, MCP text
+parsing, hook ranking, title trimming, SSE parsing, brief formatting, and a
+local mock server that asserts the workflow makes exactly five calls.
 
 ## License
 

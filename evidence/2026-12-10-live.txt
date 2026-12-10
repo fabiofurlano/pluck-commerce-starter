@@ -65,3 +65,11 @@ mcp           PASS   pluck-mcp 1.5.0, HTTP 200, 244 ms
 free preview  QUOTA  5 calls/day cap reached; not a failure
 x402 rail     PASS   HTTP 402 challenge received; no payment sent
 exit 0
+
+== 10. MCP tool call through the script (free, after the HTTP quota) ==
+2026-12-10T20:05Z
+$ for h in 'Stop scrolling if your matcha is bitter' 'This $38 Uji matcha tin made me quit $7 cafe lattes' 'Check out our new matcha tin, link in bio'; do python3 pluck_starter.py mcp-call score_tiktok_hook --arg "hook=$h" --arg "product=Uji matcha"; done
+{"score":1.68,"verdict":"strong","probabilities":{"0":0.08639621843160951,"1":0.3098603146911867,"2":0.4366198387788728,"3":0.16712362809833106},"engine":"gemini-decision-1","latencyMs":179,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+{"score":2.33,"verdict":"viral","probabilities":{"0":0.013966587685410913,"1":0.09961543113865225,"2":0.43302680213639805,"3":0.45339117903953885},"engine":"gemini-decision-1","latencyMs":226,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+{"score":0.16,"verdict":"weak","probabilities":{"0":0.8500493139640724,"1":0.13717752648393333,"2":0.010667021826794241,"3":0.002106137725199961},"engine":"gemini-decision-1","latencyMs":192,"x402Endpoint":"https://plucklive.com/api/x402/score-hook","proPassUrl":"https://plucklive.com/api/billing/instant?plan=pass"}
+HTTP: 200, three independent tools/call responses; no PAYMENT-SIGNATURE, no API key, no wallet.

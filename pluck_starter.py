@@ -247,8 +247,21 @@ def format_brief(product, hooks, seo, captured_at):
     return "\n".join(lines) + "\n"
 
 
-def print_json(payload):
-    print(json.dumps(payload, indent=2, ensure_ascii=False))
+def mcp_text(result):
+    """Return the text blocks of an MCP tools/call result."""
+    content = (result.get("result") or {}).get("content") or []
+    return [
+        item.get("text")
+        for item in content
+        if item.get("type") == "text" and item.get("text")
+    ]
+
+
+def print_json(payload, compact=False):
+    if compact:
+        print(json.dumps(payload, separators=(",", ":"), ensure_ascii=False))
+    else:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
 
 
 def report_api_error(error):
@@ -347,6 +360,78 @@ def cmd_mcp(args):
         if args.tools:
             for name in summary["tools"]:
                 print("  - %s" % name)
+    return 0
+
+
+def cmd_mcp_call(args):
+    base = base_url(args.base)
+    url = base + "/api/mcp"
+    session = {}
+    arguments = {}
+    for pair in args.arg or []:
+        if "=" not in pair:
+            print("--arg must be name=value", file=sys.stderr)
+            return 1
+        name, value = pair.split("=", 1)
+        arguments[name] = value
+
+    def call(payload):
+        headers = {"Accept": "application/json, text/event-stream"}
+        if session.get("id"):
+            headers["MCP-Session-Id"] = session["id"]
+        status, response_headers, body, elapsed = http_json(
+            url, data=payload, headers=headers, method="POST"
+        )
+        for key, value in response_headers.items():
+            if key.lower() == "mcp-session-id":
+                session["id"] = value
+        return body, elapsed
+
+    try:
+        call(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {
+                        "name": "pluck-commerce-starter",
+                        "version": VERSION,
+                    },
+                },
+            }
+        )
+        try:
+            call({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        except ApiError:
+            pass
+        result, elapsed = call(
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": args.tool, "arguments": arguments},
+            }
+        )
+    except ApiError as error:
+        return report_api_error(error)
+
+    if result.get("error"):
+        print_json(result["error"])
+        return 1
+    texts = mcp_text(result)
+    if not texts:
+        print_json(result)
+        return 0
+    for text in texts:
+        try:
+            print_json(json.loads(text), compact=not args.pretty)
+        except ValueError:
+            print(text)
+    if args.verbose:
+        print("tools/call -> %s ms" % elapsed, file=sys.stderr)
     return 0
 
 
@@ -560,6 +645,15 @@ def build_parser():
     mcp.add_argument("--tools", action="store_true", help="print every tool name")
     mcp.add_argument("--json", action="store_true", help="machine-readable summary")
     mcp.set_defaults(func=cmd_mcp)
+
+    mcp_call = subparsers.add_parser(
+        "mcp-call", help="call one official MCP tool (free tools need no payment)"
+    )
+    mcp_call.add_argument("tool", help="tool name from: pluck_starter.py mcp --tools")
+    mcp_call.add_argument("--arg", action="append", metavar="NAME=VALUE")
+    mcp_call.add_argument("--pretty", action="store_true", help="indent the JSON output")
+    mcp_call.add_argument("--verbose", action="store_true", help="print timing to stderr")
+    mcp_call.set_defaults(func=cmd_mcp_call)
 
     x402 = subparsers.add_parser("x402", help="inspect an x402 402 challenge without paying")
     x402.add_argument("endpoint", choices=sorted(X402_ENDPOINTS))
