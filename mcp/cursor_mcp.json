@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "pluck": {
+      "url": "https://plucklive.com/api/mcp"
+    }
+  }
+}

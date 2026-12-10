@@ -1,0 +1,127 @@
+{
+  "captured_at": "2026-12-10T19:54:53Z",
+  "base_url": "https://plucklive.com",
+  "note": "Captured with the same GET requests pluck_starter.py issues. Values are verbatim endpoint output.",
+  "calls": {
+    "score_hook": {
+      "request": "/api/v1/score-hook?hook=Stop%20scrolling%20if%20your%20matcha%20is%20bitter&product=Uji%20matcha",
+      "response": {
+        "score": 1.53,
+        "verdict": "strong",
+        "probabilities": {
+          "0": 0.1313950008332945,
+          "1": 0.3504815767464284,
+          "2": 0.3783528456683726,
+          "3": 0.1397705767519046
+        },
+        "engine": "gemini-decision-1",
+        "latencyMs": 199
+      }
+    },
+    "url_markdown": {
+      "request": "/api/v1/url-markdown?url=https%3A%2F%2Fplucklive.com%2F",
+      "response": {
+        "url": "https://plucklive.com/",
+        "title": "Pluck | TikTok Shop Compliance Guard & 23 Ecommerce Agent APIs",
+        "description": "Audit Shopify catalogs against 18 TikTok Shop US policy rules before Dec 8 AHR enforcement freezes payouts. Free 25-SKU scanner, AHR calculator, Chrome extension, and 23 x402/MPP/MCP APIs.",
+        "canonical": null,
+        "price": null,
+        "currency": null,
+        "headings": [],
+        "markdown": "Pluck | TikTok Shop Compliance Guard & 23 Ecommerce APIs",
+        "links": [],
+        "jsonLdTypes": [
+          "SoftwareApplication",
+          "Offer"
+        ],
+        "wordCount": 10,
+        "latencyMs": 111
+      }
+    },
+    "shopify_extract": {
+      "request": "/api/v1/shopify-extract?url=https%3A%2F%2Fplucklive.com%2Ffor%2Fskincare",
+      "response": {
+        "sourceUrl": "https://plucklive.com/for/skincare",
+        "title": "Pluck for Skincare & Serums | Interactive AI TikTok Shop Host",
+        "brand": "Plucklive",
+        "priceUsd": 0,
+        "currency": "USD",
+        "description": "24/7 AI video hosts that answer skincare ingredient questions live. Paste any Shopify or TikTok Shop URL to launch a grounded AI voice host and export 9:16 TikTok MP4 videos.",
+        "imageUrl": "https://plucklive.com/og.png",
+        "variants": [
+          {
+            "id": "v-default",
+            "label": "Standard",
+            "priceCents": 0,
+            "inStock": true
+          }
+        ],
+        "facts": [
+          "24/7 AI video hosts that answer skincare ingredient questions live.",
+          "Paste any Shopify or TikTok Shop URL to launch a grounded AI voice host and export 9:16 TikTok MP4 videos."
+        ]
+      }
+    },
+    "domain_intel": {
+      "request": "/api/v1/domain-intel?domain=plucklive.com",
+      "response": {
+        "domain": "plucklive.com",
+        "httpsReachable": true,
+        "httpStatus": 200,
+        "finalUrl": "https://plucklive.com/",
+        "serverHeader": "Vercel",
+        "poweredBy": null,
+        "dnsProvider": "3-get.njalla.fo",
+        "aRecords": [
+          "76.76.21.21"
+        ],
+        "mxRecords": [
+          "mail.plucklive.com"
+        ],
+        "nsRecords": [
+          "3-get.njalla.fo",
+          "1-you.njalla.no",
+          "2-can.njalla.in"
+        ],
+        "hasSpf": false,
+        "spfRecord": null,
+        "hasDmarc": false,
+        "dmarcRecord": null,
+        "securityScore": 50,
+        "latencyMs": 55
+      }
+    }
+  },
+  "mcp": {
+    "request": "POST /api/mcp initialize + tools/list",
+    "server": "pluck-mcp",
+    "version": "1.5.0",
+    "protocolVersion": "2025-03-26",
+    "tool_count": 23,
+    "tools": [
+      "extract_url_markdown",
+      "detect_store_tech_stack",
+      "classify_buyer_intent",
+      "audit_seo_geo_meta",
+      "verify_email",
+      "inspect_domain_intel",
+      "inspect_github_repo",
+      "extract_reddit_thread",
+      "extract_shopify_product",
+      "check_tiktok_compliance",
+      "score_tiktok_hook",
+      "generate_tiktok_script",
+      "generate_objection_replies",
+      "audit_product_url",
+      "ask_product_host",
+      "batch_verify_emails",
+      "batch_extract_urls",
+      "full_store_audit",
+      "tiktok_campaign_pack",
+      "enrich_company",
+      "batch_enrich_companies",
+      "scan_store_compliance",
+      "list_live_drops"
+    ]
+  }
+}

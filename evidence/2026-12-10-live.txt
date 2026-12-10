@@ -1,0 +1,67 @@
+Pluck live evidence — 2026-12-10
+Base URL: https://plucklive.com
+User-Agent: pluck-commerce-starter/1.0
+No API key, no wallet, no payment.
+
+== 1. Free hook score ==
+GET /api/v1/score-hook?hook=Stop%20scrolling%20if%20your%20matcha%20is%20bitter&product=Uji%20matcha
+HTTP 200, 199 ms
+{"score":1.53,"verdict":"strong","probabilities":{"0":0.1313950008332945,"1":0.3504815767464284,"2":0.3783528456683726,"3":0.1397705767519046},"engine":"gemini-decision-1","latencyMs":199}
+
+== 2. URL to Markdown ==
+GET /api/v1/url-markdown?url=https%3A%2F%2Fplucklive.com%2F
+HTTP 200, 111 ms
+{"url":"https://plucklive.com/","title":"Pluck | TikTok Shop Compliance Guard & 23 Ecommerce Agent APIs","description":"Audit Shopify catalogs against 18 TikTok Shop US policy rules before Dec 8 AHR enforcement freezes payouts. Free 25-SKU scanner, AHR calculator, Chrome extension, and 23 x402/MPP/MCP APIs.","canonical":null,"price":null,"currency":null,"headings":[],"markdown":"Pluck | TikTok Shop Compliance Guard & 23 Ecommerce APIs","links":[],"jsonLdTypes":["SoftwareApplication","Offer"],"wordCount":10,"latencyMs":111}
+
+== 3. Shopify extract ==
+GET /api/v1/shopify-extract?url=https%3A%2F%2Fplucklive.com%2Ffor%2Fskincare
+HTTP 200, 269 ms
+{"sourceUrl":"https://plucklive.com/for/skincare","title":"Pluck for Skincare & Serums | Interactive AI TikTok Shop Host","brand":"Plucklive","priceUsd":0,"currency":"USD","description":"24/7 AI video hosts that answer skincare ingredient questions live. Paste any Shopify or TikTok Shop URL to launch a grounded AI voice host and export 9:16 TikTok MP4 videos.","imageUrl":"https://plucklive.com/og.png","variants":[{"id":"v-default","label":"Standard","priceCents":0,"inStock":true}],"facts":["24/7 AI video hosts that answer skincare ingredient questions live.","Paste any Shopify or TikTok Shop URL to launch a grounded AI voice host and export 9:16 TikTok MP4 videos."]}
+
+== 4. Domain intel ==
+GET /api/v1/domain-intel?domain=plucklive.com
+HTTP 200, 55 ms
+{"domain":"plucklive.com","httpsReachable":true,"httpStatus":200,"finalUrl":"https://plucklive.com/","serverHeader":"Vercel","poweredBy":null,"dnsProvider":"3-get.njalla.fo","aRecords":["76.76.21.21"],"mxRecords":["mail.plucklive.com"],"nsRecords":["3-get.njalla.fo","1-you.njalla.no","2-can.njalla.in"],"hasSpf":false,"spfRecord":null,"hasDmarc":false,"dmarcRecord":null,"securityScore":50,"latencyMs":55}
+
+== 5. MCP initialize ==
+POST /api/mcp
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"pluck-starter-verify","version":"1.0.0"}}}
+HTTP 200
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"pluck-mcp","version":"1.5.0"}}}
+
+== 6. MCP tools/list ==
+POST /api/mcp
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+HTTP 200, 23 tools:
+extract_url_markdown, detect_store_tech_stack, classify_buyer_intent,
+audit_seo_geo_meta, verify_email, inspect_domain_intel, inspect_github_repo,
+extract_reddit_thread, extract_shopify_product, check_tiktok_compliance,
+score_tiktok_hook, generate_tiktok_script, generate_objection_replies,
+audit_product_url, ask_product_host, batch_verify_emails, batch_extract_urls,
+full_store_audit, tiktok_campaign_pack, enrich_company, batch_enrich_companies,
+scan_store_compliance, list_live_drops
+
+== 7. x402 challenge (not paid) ==
+GET /api/x402/shopify-extract?url=https%3A%2F%2Fplucklive.com%2Ffor%2Fskincare
+HTTP 402
+x402Version: 2
+network: eip155:8453
+amount: 5000 (0.005 USDC)
+asset: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+payTo: 0xF6e3166Bf52751813215A0e2BF2f96B6f7DdC228
+PAYMENT-SIGNATURE sent: no
+
+== 8. Free preview quota response (after the 5-call daily cap) ==
+GET /api/v1/url-markdown?url=https%3A%2F%2Fplucklive.com%2F
+HTTP 429
+{"error":"Free /api/v1 preview limit (5 calls/day) reached. Mint a free trial key for 100 calls/day.","mintFreeKeyUrl":"https://plucklive.com/api/keys/free"}
+
+== 9. Local verification (no quota used) ==
+python3 -m unittest discover -s tests -t . -v
+Ran 10 tests — OK
+
+python3 pluck_starter.py verify
+mcp           PASS   pluck-mcp 1.5.0, HTTP 200, 244 ms
+free preview  QUOTA  5 calls/day cap reached; not a failure
+x402 rail     PASS   HTTP 402 challenge received; no payment sent
+exit 0

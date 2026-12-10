@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.log
+.DS_Store
+
+# internal commercial records, not part of the starter
+qc-*.md
+SUBMISSION.md
